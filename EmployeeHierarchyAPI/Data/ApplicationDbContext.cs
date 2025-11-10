@@ -20,7 +20,7 @@ namespace EmployeeHierarchyAPI.Data
                 entity.HasOne(e => e.Parent)
                       .WithMany(e => e.Children)
                       .HasForeignKey(e => e.ParentId)
-                      .OnDelete(DeleteBehavior.cascade); // Prevent cascade delete
+                      .OnDelete(DeleteBehavior.Restrict); // Prevent cascade delete
                 
                 entity.HasIndex(e => e.ParentId);
             });

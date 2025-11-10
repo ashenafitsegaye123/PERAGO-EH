@@ -34,7 +34,7 @@ namespace EmployeeHierarchyAPI.Services
             _context.Positions.Add(position);
             await _context.SaveChangesAsync();
 
-            return position
+            return await GetPositionByIdAsync(position.Id) ?? throw new InvalidOperationException();
         }
 
         public async Task<PositionDto?> GetPositionByIdAsync(Guid id)
