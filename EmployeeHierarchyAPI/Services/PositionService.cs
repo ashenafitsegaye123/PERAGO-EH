@@ -15,27 +15,32 @@ namespace EmployeeHierarchyAPI.Services
         }
 
         public async Task<PositionDto> CreatePositionAsync(CreatePositionDto createDto)
-        {
-            // Validate parent exists if parentId is provided
-            if (createDto.ParentId.HasValue)
-            {
-                var parentExists = await _context.Positions.AnyAsync(p => p.Id == createDto.ParentId.Value);
-                if (!parentExists)
-                    throw new ArgumentException("Parent position not found");
-            }
+{
+    var position = new Position
+    {
+        Name = createDto.Name,
+        Description = createDto.Description,
+        ParentId = createDto.ParentId
+    };
 
-            var position = new Position
-            {
-                Name = createDto.Name,
-                Description = createDto.Description,
-                ParentId = createDto.ParentId
-            };
+    _context.Positions.Add(position);
+    await _context.SaveChangesAsync();
 
-            _context.Positions.Add(position);
-            await _context.SaveChangesAsync();
+    return new PositionDto
+    {
+        Id = position.Id,
+        Name = position.Name,
+        Description = position.Description,
+        ParentId = position.ParentId,
+        ParentName = createDto.ParentId.HasValue
+            ? await _context.Positions
+                .Where(p => p.Id == createDto.ParentId.Value)
+                .Select(p => p.Name)
+                .FirstOrDefaultAsync()
+            : null
+    };
+}
 
-            return await GetPositionByIdAsync(position.Id) ?? throw new InvalidOperationException();
-        }
 
         public async Task<PositionDto?> GetPositionByIdAsync(Guid id)
         {
